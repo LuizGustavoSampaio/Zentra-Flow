@@ -60,4 +60,18 @@ public class ProcedureRegistrationServiceTest {
 
     }
 
+    @Test
+    void throwsExceptionWhenTypeIsInvalid(){
+        String clinicEmail = "test@email.com";
+        Clinic clinic = mock(Clinic.class);
+        ProcedureRegistrationRequestDTO request = new ProcedureRegistrationRequestDTO("Consulta em ortopedia", "teste");
+
+        when(clientRepository.findByEmail(clinicEmail)).thenReturn(Optional.of(clinic));
+
+        assertThrows(IllegalArgumentException.class, () -> procedureRegistrationService.register(clinicEmail, request));
+
+        verify(procedureRepository, never()).save(any(Procedure.class));
+
+    }
+
 }
