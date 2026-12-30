@@ -13,9 +13,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class ProcedureRegistrationServiceTest {
@@ -43,6 +44,19 @@ public class ProcedureRegistrationServiceTest {
 
        assertThat(response.name()).isEqualTo("Ultrassonografia");
        assertThat(response.type()).isEqualTo("EXAM");
+
+    }
+
+    @Test
+    void throwsExceptionWhenClinicNotFound(){
+        String clinicEmail = "test@email.com";
+        ProcedureRegistrationRequestDTO request = new ProcedureRegistrationRequestDTO("Tomografia Computadorizada", "exam");
+
+        when(clientRepository.findByEmail(clinicEmail)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalStateException.class, () -> procedureRegistrationService.register(clinicEmail, request));
+
+        verify(procedureRepository, never()).save(any(Procedure.class));
 
     }
 
